@@ -36,3 +36,7 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# SQLite dev database (replaced by Neon Postgres)
+prisma/dev.db
+prisma/dev.db-journal
