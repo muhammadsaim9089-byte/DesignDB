@@ -11,7 +11,7 @@ const VersionsPanel = dynamic(() => import("./VersionsPanel").then((m) => m.Vers
 const TemplatesModal = dynamic(() => import("./TemplatesModal").then((m) => m.TemplatesModal), { ssr: false });
 const ConvertModal = dynamic(() => import("./ConvertModal").then((m) => m.ConvertModal), { ssr: false });
 const ReverseModal = dynamic(() => import("./ReverseModal").then((m) => m.ReverseModal), { ssr: false });
-const EnumsModal = dynamic(() => import("./EnumsModal").then((m) => m.EnumsModal), { ssr: false });
+const EnumsDrawer = dynamic(() => import("./EnumsDrawer").then((m) => m.EnumsDrawer), { ssr: false });
 const ColorsModal = dynamic(() => import("./ColorsModal").then((m) => m.ColorsModal), { ssr: false });
 const ImportModal = dynamic(() => import("./ImportModal").then((m) => m.ImportModal), { ssr: false });
 
@@ -38,7 +38,7 @@ export function ToolHost() {
     case "reverse":
       return <ReverseModal onClose={close} sqliteFile={tool.payload?.sqliteFile} />;
     case "enums":
-      return <EnumsModal onClose={close} />;
+      return <EnumsDrawer onClose={close} />;
     case "colors":
       return <ColorsModal onClose={close} />;
     case "import":

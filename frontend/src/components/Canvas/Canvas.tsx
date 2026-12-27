@@ -90,6 +90,7 @@ const AuditDrawer = dynamic(() => import("./AuditDrawer").then((m) => m.AuditDra
 /** the audit drawer's width (its w-96) — the minimap and "Focus" keep clear of it */
 const AUDIT_DRAWER_WIDTH = 384;
 const VERSIONS_DRAWER_WIDTH = 384; // components/Tools/VersionsPanel: w-96
+const ENUMS_DRAWER_WIDTH = 540;   // components/Tools/EnumsDrawer: min(540px, 90vw)
 const SqlSandbox = dynamic(() => import("./SqlSandbox").then((m) => m.SqlSandbox), { ssr: false });
 // the Groups and Lineage drawers load the first time they open
 const GroupsDrawer = dynamic(() => import("./panels/GroupsDrawer").then((m) => m.GroupsDrawer), { ssr: false });
@@ -173,12 +174,13 @@ export function Canvas() {
   const showGrid = layout.showGrid;
   const setShowGrid = layout.setShowGrid;
 
-  // Version history (rendered by ToolHost), Table groups and Data lineage (rendered below) are layout tools docked on the
+  // Version history (rendered by ToolHost), Enums, Table groups and Data lineage (rendered below) are layout tools docked on the
   // right like Inspect and the audit. They take turns: opening one closes whichever was open.
   const versionsOpen = layout.activeTool?.id === "versions";
+  const enumsOpen = layout.activeTool?.id === "enums";
   const groupsOpen = layout.activeTool?.id === "groups";
   const lineageOpen = layout.activeTool?.id === "lineage";
-  const toolDrawerOpen = versionsOpen || groupsOpen || lineageOpen;
+  const toolDrawerOpen = versionsOpen || enumsOpen || groupsOpen || lineageOpen;
   const rightDrawerWRef = useRef(0);
   const prevDrawersRef = useRef({ tool: toolDrawerOpen, inspect: false, audit: false });
   useEffect(() => {
