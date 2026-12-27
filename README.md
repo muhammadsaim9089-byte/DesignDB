@@ -38,7 +38,7 @@ See **[docs/FEATURES.md](docs/FEATURES.md)** for the full feature map, **[docs/D
 
 1. **Frontend Workspace (`frontend/src/app`, `frontend/src/components`)**: Next.js 14 App Router UI with a unified framework-free `DiagramModel`, React Flow canvas, CodeMirror 6 editors, and Web Worker SQL sandbox.
 2. **Deterministic Schema Engine (`frontend/src/lib`)**: Custom TypeScript DBML parser/serializer, 1NF/2NF/3NF normalizer, cross-dialect SQL parser/exporter, layout algorithms, and architecture auditor.
-3. **API Routes & Persistence (`frontend/src/app/api`, `frontend/prisma`)**: Next.js Node.js route handlers for AI generation/edits, project persistence (Prisma + SQLite), published shares, format conversion, and live DB introspection.
+3. **API Routes & Persistence (`frontend/src/app/api`, `frontend/prisma`)**: Next.js Node.js route handlers for AI generation/edits, project persistence (Prisma + Neon PostgreSQL), published shares, format conversion, and live DB introspection.
 4. **Pipeline Directives & Scripts (`directives/`, `execution/`)**: Markdown SOPs and standalone TypeScript execution scripts for schema analysis, normalization, Mermaid generation, and SQL export.
 
 ## 🚀 Getting Started
@@ -57,26 +57,30 @@ See **[docs/FEATURES.md](docs/FEATURES.md)** for the full feature map, **[docs/D
    cd DesignDB
    ```
 
-2. Install dependencies and initialize the local database
+2. Install dependencies and create the environment file
    ```bash
    cd frontend
    npm install
+   cp .env.example .env
+   ```
+   In Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
+
+3. Configure `frontend/.env`
+   Set `DATABASE_URL` to your pooled Neon PostgreSQL connection string and `DIRECT_URL` to its direct connection string. Set `GROQ_API_KEY` to enable AI features.
+
+4. Generate Prisma Client and apply database migrations
+   ```bash
    npx prisma generate
-   npx prisma db push
+   npm run db:deploy
    ```
 
-3. Configure environment variables (`frontend/.env`)
-   ```env
-   GROQ_API_KEY="your_groq_api_key_here"
-   ```
-
-4. Start the development server
+5. Start the development server
    ```bash
    npm run dev
    ```
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-5. Run the test suite
+6. Run the test suite
    ```bash
    npm test
    ```
@@ -86,8 +90,8 @@ See **[docs/FEATURES.md](docs/FEATURES.md)** for the full feature map, **[docs/D
 - **Framework & Language**: Next.js 14 (App Router), React 18, TypeScript
 - **Canvas & Code Editing**: React Flow (`@xyflow/react`), `dagre`, CodeMirror 6 (`@codemirror/*`), Tailwind CSS, Radix UI, Lucide Icons, Motion, Three.js / Vanta.js
 - **AI Integration**: Groq SDK (`groq-sdk`, `openai/gpt-oss-120b`), Zod validation
-- **Database & In-Browser SQL**: Prisma ORM (`@prisma/client` + SQLite), `sql.js` (WebAssembly SQLite), `pg` & `mysql2` (optional read-only catalog introspection)
-- **Testing**: Node.js test runner via `tsx --test` (`348` automated tests)
+- **Database & In-Browser SQL**: Prisma ORM (`@prisma/client` + Neon PostgreSQL), `sql.js` (WebAssembly SQLite), `pg` & `mysql2` (optional read-only catalog introspection)
+- **Testing**: Node.js test runner via `tsx --test`
 
 ## 📄 License
 
