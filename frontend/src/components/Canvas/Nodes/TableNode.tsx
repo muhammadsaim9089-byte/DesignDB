@@ -266,6 +266,12 @@ function TableNodeImpl(props: NodeProps) {
 
       <div
         ref={boxRef}
+        onMouseEnter={() => {
+          if (activeHover?.tableId !== id) setActiveHover({ tableId: id });
+        }}
+        onMouseLeave={() => {
+          if (activeHover?.tableId === id) setActiveHover(null);
+        }}
         onDoubleClick={handleOpenEditor}
         className={`node-panel relative w-60 p-4 bg-[#080D1A]/90 shadow-[0_16px_40px_rgba(0,0,0,0.6)] border transition-all duration-300 rounded-2xl
           ${hasErrors
@@ -460,10 +466,16 @@ function TableNodeImpl(props: NodeProps) {
                             targetNodeId = targetNode.id;
                           }
                         }
-                        if (edge && targetNodeId) setActiveHover({ edgeId: edge.id, targetNodeId, sourceAttr: attr.name });
+                        if (
+                          edge &&
+                          targetNodeId &&
+                          (activeHover?.edgeId !== edge.id || activeHover.targetNodeId !== targetNodeId || activeHover.sourceAttr !== attr.name)
+                        ) {
+                          setActiveHover({ edgeId: edge.id, targetNodeId, sourceAttr: attr.name, tableId: id });
+                        }
                       }}
                       onMouseLeave={() => {
-                        if (attr.isFk) setActiveHover(null);
+                        if (attr.isFk && activeHover?.tableId === id && activeHover.edgeId) setActiveHover({ tableId: id });
                       }}
                       className={`relative flex justify-between items-center group/row py-1.5 px-2 rounded-xl transition-all duration-300 border
                         ${attr.isFk || hasDeps ? "cursor-pointer hover:bg-white/[0.04]" : ""}

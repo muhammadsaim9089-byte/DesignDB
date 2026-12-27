@@ -5,8 +5,10 @@ import { useDisplay } from "../DisplayContext";
 import { useLayout } from "@/components/Layout/LayoutContext";
 import { normalizeRelType } from "@/lib/model/canvasAdapter";
 import { requestCanvasDelete } from "../deleteRequest";
+import { estimateNodeSize } from "@/lib/nodeSize";
+import { orthogonalPath, pointAtPathMiddle, routeRelationship } from "@/lib/model/edgeRouting";
 
-const DEFAULT_COLOR = "rgba(126, 116, 220, 0.55)";
+const DEFAULT_COLOR = "rgba(166, 157, 245, 0.88)";
 const HOVER_COLOR = "#c2ef4e";
 
 const QUICK_CARDINALITY = [
@@ -97,14 +99,25 @@ function Marker({ x, y, pos, kind, optional, color }: { x: number; y: number; po
 }
 
 export function RelationEdge(props: EdgeProps & { variant: "step" | "bezier" }) {
-  const { id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {}, data, selected, variant } = props;
+  const { id, source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {}, data, selected, variant } = props;
   const { activeHover } = useHoverSync();
   const display = useDisplay();
   const isHovered = activeHover?.edgeId === id;
   const d = (data as any) || {};
+  const nodes = useStore((s) => s.nodes);
 
   const args = { sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition };
-  const [edgePath, labelX, labelY] = variant === "bezier" ? getBezierPath(args) : getSmoothStepPath({ ...args, borderRadius: 8 });
+  const obstacles = nodes
+    .filter((node) => node.type === "tableMode" && node.id !== source && node.id !== target && !node.hidden)
+    .map((node) => {
+      const size = estimateNodeSize(node);
+      return { x: node.position.x, y: node.position.y, width: size.width, height: size.height };
+    });
+  const routed = variant === "step" ? routeRelationship({ x: sourceX, y: sourceY }, { x: targetX, y: targetY }, sourcePosition, targetPosition, obstacles) : null;
+  const [fallbackPath, fallbackLabelX, fallbackLabelY] =
+    variant === "bezier" ? getBezierPath(args) : getSmoothStepPath({ ...args, borderRadius: 8 });
+  const edgePath = routed ? orthogonalPath(routed) : fallbackPath;
+  const { x: labelX, y: labelY } = routed ? pointAtPathMiddle(routed) : { x: fallbackLabelX, y: fallbackLabelY };
 
   const rel = normalizeRelType(d.relationshipType);
   const parentKind: "one" | "many" = rel === "many-to-many" ? "many" : "one";
@@ -112,16 +125,30 @@ export function RelationEdge(props: EdgeProps & { variant: "step" | "bezier" }) 
 
   const custom = typeof d.color === "string" && d.color ? d.color : "";
   const color = isHovered || selected ? HOVER_COLOR : custom || DEFAULT_COLOR;
-  const dim = !!display.lineage;
+  const selectedTableIds = nodes.filter((node) => node.type === "tableMode" && node.selected).map((node) => node.id);
+  const hasFocus = !!activeHover?.edgeId || !!activeHover?.tableId || !!selected || selectedTableIds.length > 0;
+  const isConnectedToSelection =
+    selectedTableIds.includes(source) ||
+    selectedTableIds.includes(target) ||
+    activeHover?.tableId === source ||
+    activeHover?.tableId === target;
+  const isFocused = isHovered || selected || isConnectedToSelection;
+  const opacity = display.lineage ? 0.22 : hasFocus && !isFocused ? 0.12 : 1;
 
   return (
-    <g style={{ opacity: dim ? 0.22 : 1, transition: "opacity 0.25s" }}>
-      <path d={edgePath} fill="none" stroke="transparent" strokeWidth={20} className="react-flow__edge-interaction" />
+    <g style={{ opacity, transition: "opacity 0.2s" }}>
+      <path
+        d={edgePath}
+        fill="none"
+        stroke="transparent"
+        strokeWidth={20}
+        className="react-flow__edge-interaction"
+      />
       <BaseEdge
         path={edgePath}
         style={{
           ...style,
-          strokeWidth: isHovered || selected ? 2.2 : 1.5,
+          strokeWidth: isFocused ? 2.6 : 1.8,
           stroke: color,
           strokeDasharray: variant === "bezier" && !isHovered ? "4 4" : undefined,
         }}

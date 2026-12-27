@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, ReactNode } from "react";
 
-export type ActiveHoverType = { edgeId: string; targetNodeId: string; sourceAttr: string } | null;
+export type ActiveHoverType = { edgeId?: string; targetNodeId?: string; sourceAttr?: string; tableId?: string } | null;
 
 interface HoverContextType {
   activeHover: ActiveHoverType;

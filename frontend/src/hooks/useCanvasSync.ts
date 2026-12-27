@@ -246,7 +246,11 @@ export function useCanvasSync(p: Params) {
         if (!ok) return; // keep the last valid diagram while there are syntax errors
         const res = modelToCanvas(model, { prevNodes: nodesRef.current, prevEdges: edgesRef.current, prevMeta: metaRef.current, edgeType: paramsRef.current.edgeStyle });
         let outNodes = res.nodes;
-        if (res.newNodeIds.length) outNodes = layoutNodes(outNodes, res.edges, paramsRef.current.layoutDirection, new Set(res.newNodeIds));
+        if (res.newNodeIds.length) {
+          const firstDiagram = !nodesRef.current.some(isTableNode);
+          const kind = firstDiagram && paramsRef.current.layoutDirection !== "TB" ? DEFAULT_LAYOUT : paramsRef.current.layoutDirection;
+          outNodes = layoutNodes(outNodes, res.edges, kind, firstDiagram ? undefined : new Set(res.newNodeIds));
+        }
         lastSigRef.current = modelSignature(canvasToModel(outNodes, res.edges, res.meta));
         setNodes(outNodes);
         setEdges(res.edges);
